@@ -9,4 +9,5 @@ export interface QRFormState {
   scale: number;
   foreground: string;
   background: string;
+  padding: number;
 }

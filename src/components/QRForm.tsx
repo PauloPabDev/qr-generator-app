@@ -20,6 +20,7 @@ export default function QRForm() {
   const [scale, setScale] = useState(4);
   const [foreground, setForeground] = useState("#000000");
   const [background, setBackground] = useState("#ffffff");
+  const [padding, setPadding] = useState(8);
   const [svg, setSvg] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -47,6 +48,7 @@ export default function QRForm() {
           scale,
           foreground,
           background,
+          padding,
         }),
       });
 
@@ -64,7 +66,7 @@ export default function QRForm() {
     } finally {
       setLoading(false);
     }
-  }, [text, kind, errorCorrection, scale, foreground, background]);
+  }, [text, kind, errorCorrection, scale, foreground, background, padding]);
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -404,6 +406,43 @@ export default function QRForm() {
           </div>
         </div>
 
+        {/* Margen */}
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <label
+              className="text-xs font-semibold uppercase tracking-widest"
+              style={{ fontFamily: "var(--font-mono)", color: "#888880" }}
+            >
+              Margen
+            </label>
+            <span
+              className="rounded-[6px] px-2 py-0.5 text-xs font-semibold"
+              style={{
+                fontFamily: "var(--font-mono)",
+                background: "#0F0F0F",
+                color: "#F2B705",
+              }}
+            >
+              {padding}
+            </span>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="30"
+            value={padding}
+            onChange={(e) => setPadding(Number(e.target.value))}
+            className="w-full cursor-pointer accent-[#F2B705]"
+          />
+          <div
+            className="flex justify-between text-xs"
+            style={{ color: "#888880", fontFamily: "var(--font-mono)" }}
+          >
+            <span>0</span>
+            <span>30</span>
+          </div>
+        </div>
+
         {/* Micro QR badge */}
         {kind === "microqrcode" && (
           <div
@@ -458,7 +497,7 @@ export default function QRForm() {
           <>
             {/* QR display */}
             <div
-              className="rounded-[16px] p-6"
+              className=""
               style={{
                 background: "#fff",
                 boxShadow:

@@ -12,6 +12,7 @@ export async function POST(req: NextRequest) {
       scale = 4,
       foreground = "000000",
       background = "ffffff",
+      padding,
     } = body;
 
     if (!text || typeof text !== "string" || text.trim() === "") {
@@ -35,7 +36,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const pad = kind === "microqrcode" ? 8 : 12;
+    const pad = padding !== undefined
+      ? Math.min(Math.max(Number(padding), 0), 30)
+      : 8;
+
     const rawSvg = bwipjs.toSVG({
       bcid: kind,
       text: text.trim(),
