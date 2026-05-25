@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
     }
 
     const pad = kind === "microqrcode" ? 8 : 12;
-    const svg = bwipjs.toSVG({
+    const rawSvg = bwipjs.toSVG({
       bcid: kind,
       text: text.trim(),
       scale: Math.min(Math.max(Number(scale), 1), 10),
@@ -49,6 +49,13 @@ export async function POST(req: NextRequest) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ...({ eclevel: errorCorrection } as any),
     });
+
+    // bwip-js emits only viewBox — inject width/height so browsers render at
+    // the correct square size instead of defaulting to 300×150px.
+    const vb = rawSvg.match(/viewBox="0 0 (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)"/);
+    const svg = vb
+      ? rawSvg.replace("<svg ", `<svg width="${vb[1]}" height="${vb[2]}" `)
+      : rawSvg;
 
     return NextResponse.json({ svg });
   } catch (error) {
